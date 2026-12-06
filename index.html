@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>臺大英文(A) 核心字彙雙模式測驗</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; background: #f8fafc; color: #0f172a; line-height: 1.7; margin: 0; padding: 20px 14px; }
+  .container { max-width: 820px; margin: 0 auto; }
+  header { background: #fff; padding: 22px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 18px; border-top: 5px solid #1e40af; }
+  h1 { margin: 0 0 6px 0; font-size: 1.4rem; color: #1e40af; }
+  .mode-bar { display: flex; gap: 8px; margin: 14px 0; }
+  .mode-btn { flex: 1; padding: 10px; font-size: 0.95rem; font-weight: 700; border: 2px solid #cbd5e1; background: #f1f5f9; color: #475569; border-radius: 8px; cursor: pointer; }
+  .mode-btn.active { border-color: #1e40af; background: #eff6ff; color: #1e40af; }
+  .controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid #e2e8f0; }
+  .score-banner { display: none; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; padding: 14px; border-radius: 10px; margin-bottom: 16px; font-size: 1.1rem; font-weight: 700; text-align: center; }
+  .q-card { background: #fff; padding: 18px 20px; border-radius: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.06); margin-bottom: 14px; border-left: 4px solid transparent; }
+  .q-card.ok { border-left-color: #16a34a; background: #f0fdf4; }
+  .q-card.no { border-left-color: #dc2626; background: #fef2f2; }
+  .blank { font-family: monospace; font-size: 1rem; font-weight: 700; color: #1e40af; border: none; border-bottom: 2px solid #1e40af; background: #f1f5f9; padding: 3px 6px; width: 180px; text-align: center; outline: none; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-top: 12px; }
+  .opt-label { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; background: #f8fafc; font-weight: 600; }
+  .opt-label:has(input:checked) { border-color: #1e40af; background: #e0e7ff; color: #1e40af; }
+  .hint { color: #64748b; font-size: 0.9rem; font-style: italic; margin-left: 6px; }
+  .hint.hide { display: none; }
+  .fb { display: none; margin-top: 10px; padding-top: 8px; border-top: 1px dashed #cbd5e1; font-size: 0.92rem; }
+  .actions { display: flex; gap: 10px; justify-content: center; margin: 24px 0 40px 0; }
+  .actions button { padding: 10px 20px; font-size: 0.95rem; font-weight: 600; border-radius: 8px; border: none; cursor: pointer; }
+  .btn-p { background: #1e40af; color: #fff; }
+  .btn-s { background: #0f766e; color: #fff; }
+  .btn-g { background: #e2e8f0; color: #334155; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>臺大碩士班英文(A) 核心字彙測驗</h1>
+    <div style="color:#64748b; font-size:0.9rem;">每次隨機抽取 10 題 · 支援雙模式切換</div>
+    <div class="mode-bar">
+      <button type="button" class="mode-btn active" id="btnType">⌨️ 拼字填空模式</button>
+      <button type="button" class="mode-btn" id="btnChoice">🔘 四選一選擇題</button>
+    </div>
+    <div class="controls">
+      <label style="cursor:pointer; font-size:0.9rem;"><input type="checkbox" id="hideToggle"> 隱藏中文與詞性提示</label>
+      <button type="button" class="btn-s" id="topShuffleBtn" style="padding:7px 14px; border:none; border-radius:6px; cursor:pointer; font-weight:600;">🔀 重新抽 10 題</button>
+    </div>
+  </header>
+  <div id="banner" class="score-banner"></div>
+  <div id="list"></div>
+  <div class="actions">
+    <button type="button" class="btn-p" id="submitBtn">送出批改</button>
+    <button type="button" class="btn-s" id="bottomShuffleBtn">🔀 重新抽 10 題</button>
+    <button type="button" class="btn-g" id="resetBtn">清空本回作答</button>
+  </div>
+</div>
+
+<script>
+var bank = [
+  {b:"Lack of transparency in public spending can severely erode trust and ",p:"a____________y (14字)",a:"accountability",e:".",h:"(n. 問責制；責任)",t:"公共支出缺乏透明度會嚴重侵蝕信任與問責制。"},
+  {b:"The politician's response was deliberately ",p:"a_______s (9字)",a:"ambiguous",e:" so that neither side could accuse her.",h:"(adj. 模稜兩可的)",t:"這位政治人物的回應刻意模稜兩可，好讓雙方都無法指責她。"},
+  {b:"AI language models may unintentionally reproduce or ",p:"a_____y (7字)",a:"amplify",e:" existing social inequalities.",h:"(v. 放大；加劇)",t:"AI 語言模型可能會無意中複製或加劇現有的社會不平等。"},
+  {b:"Because the policy was made based on personal bias, critics rejected it as completely ",p:"a_______y (9字)",a:"arbitrary",e:".",h:"(adj. 任意的；武斷的)",t:"由於這項政策是基於個人偏見制定的，批評者認為它完全武斷而予以駁回。"},
+  {b:"After the scandal broke, the company faced widespread ",p:"b______h (8字)",a:"backlash",e:" from consumers.",h:"(n. 強烈反彈)",t:"醜聞爆發後，該公司面臨來自消費者的強烈反彈。"},
+  {b:"Rising sea temperatures caused widespread coral ",p:"b_______g (9字)",a:"bleaching",e:" across the tropical reef.",h:"(n. 白化；漂白)",t:"海水溫度上升導致熱帶珊瑚礁出現大規模白化現象。"},
+  {b:"Many health experts warn that ",p:"c_____c (7字)",a:"chronic",e:" conditions are closely linked to sedentary lifestyles.",h:"(adj. 慢性的；長期的)",t:"許多健康專家警告，慢性疾病與久坐的生活方式密切相關。"},
+  {b:"The judge praised the witness for giving a clear and ",p:"c______t (8字)",a:"coherent",e:" account of what happened.",h:"(adj. 連貫的；條理清晰的)",t:"法官稱讚證人對事發經過做出了清楚且條理清晰的陳述。"},
+  {b:"Fluency in writing can sometimes ",p:"c_____l (7字)",a:"conceal",e:" serious factual errors in AI-generated articles.",h:"(v. 隱藏；掩蓋)",t:"流暢的文筆有時會掩蓋 AI 生成文章中嚴重的事實錯誤。"},
+  {b:"After hours of heated debate, the committee finally reached a ",p:"c_______s (9字)",a:"consensus",e:" on the new guidelines.",h:"(n. 共識；一致同意)",t:"經過數小時的激烈辯論，委員會終於就新準則達成了共識。"},
+  {b:"New archaeological findings directly ",p:"c________d (10字)",a:"contradict",e:" the historian's earlier theory.",h:"(v. 反駁；與……矛盾)",t:"新的考古發現直接與該歷史學家早期的理論相矛盾。"},
+  {b:"The investigation revealed that the company had ",p:"d__________y (12字)",a:"deliberately",e:" manipulated the financial data.",h:"(adv. 故意地)",t:"調查顯示，該公司故意操縱財務數據。"},
+  {b:"Short-term economic gains should not ",p:"d_____e (7字)",a:"deplete",e:" natural resources needed by future generations.",h:"(v. 耗盡；使枯竭)",t:"短期經濟利益不應耗盡後代所需的自然資源。"},
+  {b:"The university launched a public campaign to ",p:"d____l (6字)",a:"dispel",e:" common misconceptions about mental health.",h:"(v. 驅散；消除)",t:"該大學發起了一項公開宣導活動，以消除大眾對心理健康的常見誤解。"},
+  {b:"Overfishing and habitat destruction have pushed several ",p:"e______c (7字)",a:"endemic",e:" species toward extinction.",h:"(adj. 特有的；地方性的)",t:"過度捕撈與棲息地破壞已將幾種特有物種推向滅絕邊緣。"},
+  {b:"The researcher's claim was supported by extensive ",p:"e_______l (9字)",a:"empirical",e:" evidence gathered over five years.",h:"(adj. 實證的)",t:"該研究人員的主張得到了五年來收集的大量實證證據的支持。"},
+  {b:"Unchecked proliferation of deepfakes can severely ",p:"e___e (5字)",a:"erode",e:" public trust in news media.",h:"(v. 侵蝕；削弱)",t:"深偽技術若不受控制地擴散，會嚴重削弱大眾對新聞媒體的信任。"},
+  {b:"The researcher was accused of trying to ",p:"f_______e (9字)",a:"fabricate",e:" experimental results to get published.",h:"(v. 捏造；偽造)",t:"該研究人員被指控為了發表論文而企圖捏造實驗結果。"},
+  {b:"Despite initial optimism, economic recovery began to ",p:"f____r (6字)",a:"falter",e:" in the third quarter.",h:"(v. 動搖；衰退)",t:"儘管起初抱持樂觀態度，經濟復甦在第三季仍開始顯露疲態。"},
+  {b:"Clean water and proper sanitation are ",p:"i___________e (13字)",a:"indispensable",e:" for preventing infectious diseases.",h:"(adj. 不可或缺的)",t:"乾淨的水源與適當的衛生設施對於預防傳染病是不可或缺的。"},
+  {b:"The surveillance program was struck down because it ",p:"i_______d (9字)",a:"infringed",e:" upon citizens' privacy rights.",h:"(v. 侵害 — 過去式)",t:"這項監控計畫因侵害公民的隱私權而被宣告無效。"},
+  {b:"Many companies were fined for ",p:"g___________g (13字)",a:"greenwashing",e:" after falsely claiming their products were eco-friendly.",h:"(n. 漂綠)",t:"許多公司在虛假宣稱其產品符合環保標準後，因「漂綠」行為而遭罰款。"},
+  {b:"The scientist paid ",p:"m________s (10字)",a:"meticulous",e:" attention to every empirical detail.",h:"(adj. 一絲不苟的)",t:"這位科學家對每一個實證細節都一絲不苟。"},
+  {b:"Rapid technological innovation often renders existing regulations ",p:"o______e (8字)",a:"obsolete",e:" within a few years.",h:"(adj. 過時的)",t:"快速的科技創新往往在幾年內就使現有法規變得過時。"},
+  {b:"The sudden ",p:"p___________n (13字)",a:"proliferation",e:" of generative AI tools has raised concerns about misinformation.",h:"(n. 激增；擴散)",t:"生成式 AI 工具的突然激增引發了人們對假訊息的擔憂。"},
+  {b:"The university enforces strict academic rules against ",p:"p________m (10字)",a:"plagiarism",e:" in all student papers.",h:"(n. 剽竊；抄襲)",t:"該大學在所有學生論文中嚴格執行反抄襲的學術規範。"},
+  {b:"Independent scientists failed to ",p:"r_______e (9字)",a:"replicate",e:" the findings of the controversial experiment.",h:"(v. 複製；重複驗證)",t:"獨立科學家未能重複驗證該項具爭議性實驗的結果。"},
+  {b:"Evaluators should examine AI-generated content with informed ",p:"s________m (10字)",a:"skepticism",e:" rather than blind trust.",h:"(n. 懷疑態度)",t:"評估人員應以有根據的懷疑態度而非盲目信任來檢視 AI 生成的內容。"},
+  {b:"Autonomous weapons systems could ",p:"u_______e (9字)",a:"undermine",e:" global security without human oversight.",h:"(v. 削弱；破壞)",t:"若沒有人類監督，自主武器系統可能會削弱全球安全。"},
+  {b:"The whistleblower's early warnings were finally ",p:"v________d (10字)",a:"vindicated",e:" when the audit uncovered fraud.",h:"(v. 洗刷冤屈/證明正確 — 過去分詞)",t:"當審計揭發舞弊時，吹哨者早期的警告終於被證明是正確的。"}
+];
+var cur = [], mode = "type";
+
+function shuffle(arr) {
+  var c = arr.slice();
+  for (var i = c.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = c[i]; c[i] = c[j]; c[j] = t;
+  }
+  return c;
+}
+
+function getOptions(ans) {
+  var others = bank.filter(function(x) { return x.a !== ans; });
+  var picks = shuffle(others).slice(0, 3).map(function(x) { return x.a; });
+  picks.push(ans);
+  return shuffle(picks);
+}
+
+// 查詢任意單字的中文釋義
+function getWordMeaning(word) {
+  var found = bank.find(function(x) { return x.a.toLowerCase() === word.toLowerCase(); });
+  return found ? found.h : "";
+}
+
+function renderQuiz() {
+  document.getElementById("banner").style.display = "none";
+  // 自動更新上方標題的題庫總數顯示
+  var subTitle = document.querySelector("header div");
+  if (subTitle) {
+    subTitle.textContent = "目前題庫共 " + bank.length + " 題 · 每次隨機抽取 10 題 · 支援雙模式切換";
+  }
+
+  var hide = document.getElementById("hideToggle").checked;
+  var box = document.getElementById("list");
+  box.innerHTML = "";
+  for (var i = 0; i < cur.length; i++) {
+    var q = cur[i];
+    var card = document.createElement("div");
+    card.className = "q-card";
+    card.id = "c" + i;
+    var hintHtml = "<span class='hint" + (hide ? " hide" : "") + "'>" + q.h + "</span>";
+    if (mode === "type") {
+      card.innerHTML = "<div><b>" + (i + 1) + ".</b> " + q.b + "<input class='blank' id='in" + i + "' placeholder='" + q.p + "' autocomplete='off'>" + q.e + hintHtml + "</div><div class='fb' id='fb" + i + "'></div>";
+    } else {
+      var opts = getOptions(q.a);
+      q.currentOpts = opts; // 記錄本題生成的四個選項，方便批改時列出翻譯
+      var optHtml = "<div class='opts'>";
+      for (var k = 0; k < opts.length; k++) {
+        optHtml += "<label class='opt-label'><input type='radio' name='q" + i + "' value='" + opts[k] + "'> " + opts[k] + "</label>";
+      }
+      optHtml += "</div>";
+      card.innerHTML = "<div><b>" + (i + 1) + ".</b> " + q.b + "<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>" + q.e + hintHtml + "</div>" + optHtml + "<div class='fb' id='fb" + i + "'></div>";
+    }
+    box.appendChild(card);
+  }
+}
+
+function drawQuiz() {
+  cur = shuffle(bank).slice(0, 10);
+  renderQuiz();
+}
+
+function checkQuiz() {
+  var sc = 0;
+  for (var i = 0; i < cur.length; i++) {
+    var q = cur[i], v = "";
+    if (mode === "type") {
+      v = document.getElementById("in" + i).value.trim().toLowerCase();
+    } else {
+      var sel = document.querySelector("input[name='q" + i + "']:checked");
+      if (sel) v = sel.value.toLowerCase();
+    }
+    var c = document.getElementById("c" + i), f = document.getElementById("fb" + i);
+    c.className = "q-card " + (v === q.a ? "ok" : "no");
+
+    // 組合四選一模式下的所有選項中文翻譯清單
+    var optExplain = "";
+    if (mode === "choice" && q.currentOpts) {
+      optExplain = "<div style='margin-top:8px; padding:8px 10px; background:rgba(255,255,255,0.7); border-radius:6px; font-size:0.88rem; color:#334155;'><b>選項字義解析：</b><br>";
+      for (var k = 0; k < q.currentOpts.length; k++) {
+        var optWord = q.currentOpts[k];
+        var isAns = (optWord === q.a);
+        optExplain += (isAns ? "✔ <b>" + optWord + "</b>" : "• " + optWord) + " " + getWordMeaning(optWord) + "<br>";
+      }
+      optExplain += "</div>";
+    }
+
+    if (v === q.a) {
+      sc += 10;
+      f.innerHTML = "<b style='color:#15803d'>✔ 正確！(" + q.a + ")</b><br>" + q.t + optExplain;
+    } else {
+      f.innerHTML = "<b style='color:#b91c1c'>✘ 錯誤</b> 正確答案：<b>" + q.a + "</b> " + q.h + "<br>" + q.t + optExplain;
+    }
+    f.style.display = "block";
+  }
+  var b = document.getElementById("banner");
+  b.style.display = "block";
+  b.innerHTML = "測驗結果：" + sc + " / 100 分（答對 " + (sc / 10) + " 題）";
+}
+
+document.getElementById("btnType").onclick = function() {
+  mode = "type";
+  this.classList.add("active");
+  document.getElementById("btnChoice").classList.remove("active");
+  renderQuiz();
+};
+document.getElementById("btnChoice").onclick = function() {
+  mode = "choice";
+  this.classList.add("active");
+  document.getElementById("btnType").classList.remove("active");
+  renderQuiz();
+};
+document.getElementById("hideToggle").onchange = function() {
+  var hs = document.querySelectorAll(".hint");
+  for (var i = 0; i < hs.length; i++) hs[i].classList.toggle("hide", this.checked);
+};
+document.getElementById("topShuffleBtn").onclick = drawQuiz;
+document.getElementById("bottomShuffleBtn").onclick = drawQuiz;
+document.getElementById("submitBtn").onclick = checkQuiz;
+document.getElementById("resetBtn").onclick = renderQuiz;
+
+bank.push(
+  {b:"Many educators refuse to ",p:"a_____n (7字)",a:"abandon",e:" traditional language instruction despite new technology.",h:"(v. 放棄；拋棄)",t:"儘管有新科技，許多教育工作者仍拒絕放棄傳統的語言教學。"},
+  {b:"The hikers decided to wait in the cabin until the storm ",p:"a____s (6字)",a:"abates",e:".",h:"(v. 減弱；平息 — 注意第三人稱單數)",t:"登山客決定待在小屋裡等待暴風雨平息。"},
+  {b:"The international court condemned human rights violations as ",p:"a_______t (9字)",a:"abhorrent",e:" crimes.",h:"(adj. 令人憎惡的；可恨的)",t:"國際法庭譴責侵犯人權是令人憎惡的罪行。"},
+  {b:"Sudden and ",p:"a____t (6字)",a:"abrupt",e:" trade restrictions could severely undermine regional economies.",h:"(adj. 突然的；唐突的)",t:"突然且唐突的貿易限制可能會嚴重破壞區域經濟。"},
+  {b:"Widespread adoption of renewable energy has ",p:"a_________d (11字)",a:"accelerated",e:" in recent years.",h:"(v. 加速；促進 — 注意完成式)",t:"近年來再生能源的廣泛採用已大幅加速。"},
+  {b:"The new subway design aims to make public spaces more ",p:"a________e (10字)",a:"accessible",e:" to everyone.",h:"(adj. 可進入的；易取得的)",t:"新的地鐵設計旨在讓公共空間對每個人都更容易進出。"},
+  {b:"The emergency shelter has enough room to ",p:"a_________e (11字)",a:"accommodate",e:" over 7,000 displaced residents.",h:"(v. 容納；提供住宿)",t:"這座緊急避難所有足夠的空間容納超過七千名流離失所的居民。"},
+  {b:"Strong teamwork is essential to ",p:"a________h (10字)",a:"accomplish",e:" ambitious research goals on schedule.",h:"(v. 完成；實現)",t:"強大的團隊合作對於如期實現宏大的研究目標至關重要。"},
+  {b:"Critics warned that passive ",p:"a__________e (12字)",a:"acquiescence",e:" to unfair policies only encourages further abuse.",h:"(n. 默許；順從)",t:"批評者警告，對不公平政策的消極默許只會助長進一步的濫權。"},
+  {b:"The committee drafted a detailed and ",p:"a________e (10字)",a:"actionable",e:" legislative plan to curb carbon emissions.",h:"(adj. 可執行的；可採取行動的)",t:"委員會起草了一項詳細且可執行的立法計畫以遏制碳排放。"},
+  {b:"Environmental ",p:"a_______s (9字)",a:"advocates",e:" argue for stricter laws against corporate pollution.",h:"(n. 提倡者；擁護者 — 注意複數)",t:"環保倡議者主張制定更嚴格的法律來打擊企業污染。"},
+  {b:"Visitors from around the world appreciate the ",p:"a_______c (9字)",a:"aesthetic",e:" value of ancient pottery.",h:"(adj. 美學的；審美的)",t:"來自世界各地的訪客都欣賞古代陶器的美學價值。"},
+  {b:"The media lent credence to ",p:"a_________s (11字)",a:"allegations",e:" that the experimental data were manipulated.",h:"(n. 指控；未經證實的聲稱 — 注意複數)",t:"媒體讓「實驗數據遭到操縱」的指控變得更加可信。"},
+  {b:"The ",p:"a____e (6字)",a:"allure",e:" of bold political targets often obscures practical challenges.",h:"(n. 吸引力；誘惑力)",t:"大膽政治目標的吸引力往往掩蓋了實際執行上的挑戰。"},
+  {b:"The argument was criticized because it was based more on ",p:"a_______l (9字)",a:"anecdotal",e:" observation than scientific data.",h:"(adj. 軼事的；未經科學驗證的)",t:"這項論點受到批評，因為它更多是基於個人軼事觀察而非科學數據。"},
+  {b:"Scientists initially dismissed the weird reading as a temporary ",p:"a_____y (7字)",a:"anomaly",e:" rather than a major shift.",h:"(n. 異常；反常現象)",t:"科學家起初認為這個奇怪的讀數只是暫時異常，而非重大轉變。"},
+  {b:"Good researchers try to ",p:"a________e (10字)",a:"anticipate",e:" potential objections before publishing their work.",h:"(v. 預期；預料；搶先)",t:"優秀的研究人員會在發表作品前試圖預料潛在的反對意見。"},
+  {b:"Voter ",p:"a____y (6字)",a:"apathy",e:" during local elections often leads to lower civic accountability.",h:"(n. 冷漠；無動於衷)",t:"地方選舉期間選民的冷漠往往會導致公民問責制低落。"},
+  {b:"The mayor's speech was filled with empty rhetoric designed to ",p:"a_____e (7字)",a:"appease",e:" the angry crowd.",h:"(v. 安撫；平息；姑息)",t:"市長的演講充滿了旨在安撫憤怒群眾的空洞修辭。"},
+  {b:"The legal document was written in an ",p:"a_____c (7字)",a:"archaic",e:" style that is difficult for modern readers to understand.",h:"(adj. 古老的；過時的)",t:"這份法律文件是以古體風格撰寫的，現代讀者很難理解。"},
+  {b:"AI chatbots often generate responses that sound fluent and ",p:"a___________e (13字)",a:"authoritative",e:" even when they are wrong.",h:"(adj. 權威性的；令人信服的)",t:"AI 聊天機器人即使在出錯時，也經常生成聽起來流暢且具權威性的回答。"},
+  {b:"The use of autonomous algorithms raises serious ethical concerns about human ",p:"a______y (8字)",a:"autonomy",e:".",h:"(n. 自主權；自治)",t:"自主演算法的使用引發了人們對人類自主權的嚴重倫理擔憂。"},
+  {b:"The company was fined for falsely labeling ordinary plastic bottles as ",p:"b___________e (13字)",a:"biodegradable",e:".",h:"(adj. 可生物分解的)",t:"該公司因虛假將普通塑膠瓶標示為「可生物分解」而遭罰款。"},
+  {b:"Positive feedback from mentors plays a key role in ",p:"b________g (10字)",a:"bolstering",e:" a student's confidence.",h:"(v. 支持；增強；鞏固 — 注意動名詞)",t:"導師的正面回饋在增強學生信心方面扮演關鍵角色。"},
+  {b:"Consumers threatened to ",p:"b_____t (7字)",a:"boycott",e:" brands that refused to disclose their supply chain practices.",h:"(v. 抵制；杯葛)",t:"消費者威脅要抵制那些拒絕揭露供應鏈做法的品牌。"},
+  {b:"The tech giant faced mounting criticism over massive user data ",p:"b______s (8字)",a:"breaches",e:".",h:"(n. 違背；漏洞；資料外洩 — 注意複數)",t:"這家科技巨頭因大規模用戶資料外洩而面臨日益加劇的批評。"},
+  {b:"The Nobel Prize was awarded for decades of work rather than a single ",p:"b__________h (12字)",a:"breakthrough",e:".",h:"(n. 突破；重大進展)",t:"諾貝爾獎是為了表彰數十年的努力，而非單一的突破。"},
+  {b:"Skilled diplomats were pivotal in ",p:"b_______g (9字)",a:"brokering",e:" a peace consensus among the warring factions.",h:"(v. 斡旋；促成 — 注意動名詞)",t:"經驗豐富的外交官在促成交戰派系達成和平共識方面發揮了關鍵作用。"},
+  {b:"The authors published the findings with the ",p:"c____t (6字)",a:"caveat",e:" that the small sample size limited generalizability.",h:"(n. 警告；限制性說明；但書)",t:"作者在發表研究結果時附帶說明，樣本數過小限制了結果的普遍性。"},
+  {b:"Digital platforms regulate how information ",p:"c________s (10字)",a:"circulates",e:" across global networks.",h:"(v. 流通；傳播 — 注意第三人稱單數)",t:"數位平台規範著資訊在全球網路中的流通方式。"},
+  {b:"Online scammers often attempt to ",p:"c____e (6字)",a:"coerce",e:" victims into making immediate wire transfers.",h:"(v. 強迫；脅迫)",t:"網路詐騙者經常企圖脅迫受害者立即進行電匯。"},
+  {b:"Confirmation bias is a common ",p:"c_______e (9字)",a:"cognitive",e:" tendency that makes people favor familiar beliefs.",h:"(adj. 認知的)",t:"確認偏誤是一種常見的認知傾向，會讓人們偏愛自己熟悉的信念。"},
+  {b:"The city erected a new monument to ",p:"c_________e (11字)",a:"commemorate",e:" the historical peace treaty.",h:"(v. 紀念；慶祝)",t:"這座城市建立了一座新紀念碑以紀念這項歷史性的和平條約。"},
+  {b:"Archaeology and linguistics offer two ",p:"c___________y (13字)",a:"complementary",e:" approaches to studying human migration.",h:"(adj. 互補的；補充的)",t:"考古學與語言學為研究人類遷徙提供了兩種互補的方法。"},
+  {b:"The report provides one of the most ",p:"c___________e (13字)",a:"comprehensive",e:" analyses of climate policy to date.",h:"(adj. 全面的；綜合的)",t:"這份報告提供了迄今為止對氣候政策最全面的分析之一。"},
+  {b:"The spokesperson was forced to ",p:"c_____e (7字)",a:"concede",e:" that the agency's earlier statement had been misleading.",h:"(v. 承認；讓步)",t:"發言人被迫承認該機構先前的聲明具有誤導性。"},
+  {b:"A responsible organization must refuse to ",p:"c_____e (7字)",a:"condone",e:" unethical business practices.",h:"(v. 寬恕；縱容)",t:"負責任的組織必須拒絕縱容不道德的商業行為。"},
+  {b:"Local governments often find themselves ",p:"c_________d (11字)",a:"constrained",e:" by tight budgets and competing needs.",h:"(v. 限制；束縛 — 注意過去分詞)",t:"地方政府經常發現自己受到緊縮預算與相互衝突需求的限制。"},
+  {b:"The documentary sparked heated public debate due to its ",p:"c___________l (13字)",a:"controversial",e:" subject matter.",h:"(adj. 有爭議的)",t:"這部紀錄片因其具爭議性的題材引發了激烈的公開辯論。"},
+  {b:"The firm was accused of covering up financial losses with ",p:"d_______e (9字)",a:"deceptive",e:" accounting.",h:"(adj. 欺騙性的；誤導的)",t:"該公司被指控用欺騙性的會計手法掩蓋財務虧損。"},
+  {b:"Progress in the negotiations was marked less by ",p:"d______e (8字)",a:"decisive",e:" reform than by small adjustments.",h:"(adj. 決定性的；果斷的)",t:"談判的進展與其說是決定性的改革，不如說是微小的調整。"},
+  {b:"Detectives were able to ",p:"d____e (6字)",a:"deduce",e:" the true motive behind the crime from forensic evidence.",h:"(v. 推論；演繹)",t:"偵探們能夠從鑑識證據中推論出犯罪背後的真實動機。"},
+  {b:"The breathtaking spectacle of a rocket launch often ",p:"d____s (6字)",a:"defies",e:" simple description.",h:"(v. 違抗；使無法描述 — 注意第三人稱單數)",t:"火箭發射的壯觀景象往往難以用簡單的言語形容。"},
+  {b:"During the debate, the speaker tried to ",p:"d______h (8字)",a:"demolish",e:" all objections raised by the opposition.",h:"(v. 推翻；駁倒；拆除)",t:"在辯論中，演講者試圖駁倒反對派提出的所有異議。"},
+  {b:"Using a ",p:"d________y (10字)",a:"derogatory",e:" term to describe minority groups is unacceptable in academic writing.",h:"(adj. 貶損的；輕蔑的)",t:"在學術寫作中使用貶損的詞彙來描述少數群體是不可接受的。"},
+  {b:"Switching to cheaper fuel had a ",p:"d_________l (11字)",a:"detrimental",e:" impact on local air quality.",h:"(adj. 有害的；不利的)",t:"改用較便宜的燃料對當地空氣品質產生了不利影響。"},
+  {b:"Even experts sometimes find it hard to ",p:"d___________e (13字)",a:"differentiate",e:" between real photos and AI images.",h:"(v. 區分；辨別)",t:"即使是專家有時也很難區分真實照片與 AI 圖像。"},
+  {b:"Rapid advances in gene editing have raised serious ethical ",p:"d______s (8字)",a:"dilemmas",e:" for doctors.",h:"(n. 進退兩難的局面；困境 — 注意複數)",t:"基因編輯的快速進展為醫生帶來了嚴重的倫理兩難困境。"},
+  {b:"Traditional power structures are not ",p:"d_________g (11字)",a:"diminishing",e:"; they are simply becoming less visible.",h:"(v. 減少；削弱 — 注意現在分詞)",t:"傳統的權力結構並未削弱，它們只是變得不那麼明顯而已。"},
+  {b:"New laws require tech companies to ",p:"d______e (8字)",a:"disclose",e:" how user data are collected and stored.",h:"(v. 揭露；公開；透露)",t:"新法律要求科技公司公開用戶資料是如何被收集和儲存的。"}
+);
+bank.push(
+  {b:"New policies were introduced to ",p:"e_______e (9字)",a:"eliminate",e:" unnecessary barriers to higher education.",h:"(v. 消除；排除；淘汰)",t:"新政策的推出旨在消除進入高等教育的不必要障礙。"},
+  {b:"The journalist was fired after admitting he had ",p:"e_________d (11字)",a:"embellished",e:" the eyewitness story with exaggerated details.",h:"(v. 修飾；潤色；誇大 — 注意過去完成式)",t:"這名記者在承認自己用誇大細節潤色目擊者故事後遭到解僱。"},
+  {b:"Software designs often ",p:"e___d (5字)",a:"embed",e:" the hidden cultural assumptions of their creators.",h:"(v. 嵌入；深植於)",t:"軟體設計往往深植著創作者潛藏的文化假設。"},
+  {b:"Universities are studying how ",p:"e______t (8字)",a:"emergent",e:" AI technologies reshape academic writing.",h:"(adj. 新興的；浮現的)",t:"各大學正在研究新興的 AI 科技如何重塑學術寫作。"},
+  {b:"The parliament voted to ",p:"e___t (5字)",a:"enact",e:" stricter regulations on digital privacy.",h:"(v. 制定法律；頒布)",t:"議會投票通過制定更嚴格的數位隱私法規。"},
+  {b:"The Austronesian language family ",p:"e_________s (11字)",a:"encompasses",e:" over 1,200 languages across a vast ocean area.",h:"(v. 包含；涵蓋 — 注意第三人稱單數)",t:"南島語系涵蓋了廣大海洋區域內的超過一千兩百種語言。"},
+  {b:"The new educational program is designed to ",p:"e_____r (7字)",a:"empower",e:" local communities to protect their forests.",h:"(v. 賦權；使能夠；增強力量)",t:"這項新的教育計畫旨在賦予當地社區保護森林的能力。"},
+  {b:"Interactive digital tools offer a great opportunity to ",p:"e_____e (7字)",a:"enhance",e:" classroom teaching.",h:"(v. 提高；增強；改善)",t:"互動式數位工具為改善課堂教學提供了絕佳的機會。"},
+  {b:"Building a nationwide high-speed rail network will ",p:"e____l (6字)",a:"entail",e:" substantial long-term investment.",h:"(v. 牽涉；需要；必然伴隨)",t:"建設全國高鐵網絡將需要龐大的長期投資。"},
+  {b:"Public health officials are working hard to combat the ",p:"e______c (8字)",a:"epidemic",e:" of online medical misinformation.",h:"(n. 流行病；盛行)",t:"公共衛生官員正努力對抗網路醫療假訊息的盛行。"},
+  {b:"Policymakers must ensure that new technologies serve society in an ",p:"e_______e (9字)",a:"equitable",e:" way.",h:"(adj. 公平的；公正的)",t:"政策制定者必須確保新科技以公平的方式服務社會。"},
+  {b:"Total ",p:"e_________n (11字)",a:"eradication",e:" of algorithmic bias remains difficult because training data reflect human history.",h:"(n. 根除；消滅)",t:"要完全根除演算法偏見依然困難，因為訓練數據反映了人類歷史。"},
+  {b:"The professor's lecture on ancient philosophy was deeply ",p:"e_____e (7字)",a:"erudite",e:" yet accessible to beginners.",h:"(adj. 博學的；深奧的)",t:"教授關於古代哲學的演講既博學深奧，又讓初學者易於理解。"},
+  {b:"Minor border disputes quickly ",p:"e_______d (9字)",a:"escalated",e:" into widespread diplomatic protests.",h:"(v. 逐步升級；擴大 — 注意過去式)",t:"小規模的邊境爭端迅速升級為廣泛的外交抗議。"},
+  {b:"The melancholic melody ",p:"e____s (6字)",a:"evokes",e:" a strong sense of nostalgia for childhood.",h:"(v. 喚起；引起情感 — 注意第三人稱單數)",t:"這段憂鬱的旋律喚起了人們對童年的強烈懷舊之情。"},
+  {b:"Recent ",p:"e_________s (11字)",a:"excavations",e:" at the site have uncovered ancient agricultural tools.",h:"(n. 挖掘；考古發掘 — 注意複數)",t:"近期在該遺址的考古發掘出土了古代農具。"},
+  {b:"During peak holiday seasons, tourist demand often ",p:"e_____s (7字)",a:"exceeds",e:" local infrastructure capacity.",h:"(v. 超過；超越 — 注意第三人稱單數)",t:"在旅遊旺季期間，遊客需求往往超過當地基礎設施的負荷能力。"},
+  {b:"Critics argued that the university imposed ",p:"e_______e (9字)",a:"excessive",e:" administrative hurdles on researchers.",h:"(adj. 過度的；過分的)",t:"批評者認為大學對研究人員施加了過度的行政阻礙。"},
+  {b:"Some social clubs were criticized for ",p:"e_______g (9字)",a:"excluding",e:" applicants from low-income backgrounds.",h:"(v. 排除；排斥 — 注意動名詞)",t:"部分社交俱樂部因將低收入背景的申請者排除在外而受到批評。"},
+  {b:"Managers must give ",p:"e______t (8字)",a:"explicit",e:" instructions to avoid any confusion among team members.",h:"(adj. 明確的；清楚表達的)",t:"主管必須給予明確的指示，以避免團隊成員之間產生任何混淆。"},
+  {b:"Politicians sometimes ",p:"e_____t (7字)",a:"exploit",e:" public fear to promote their own agendas.",h:"(v. 利用；剝削)",t:"政治人物有時會利用公眾的恐懼來推動自己的政治議程。"},
+  {b:"Prolonged ",p:"e______e (8字)",a:"exposure",e:" to misleading social media posts can distort people's judgment.",h:"(n. 暴露；曝光；接觸)",t:"長期接觸誤導性的社群媒體貼文會扭曲人們的判斷力。"},
+  {b:"The corporation was criticized for ",p:"e___________g (13字)",a:"externalizing",e:" environmental costs onto local communities.",h:"(v. 使外部化／轉嫁成本 — 注意動名詞)",t:"該企業因將環境成本轉嫁給當地社區而受到批評。"},
+  {b:"The board of directors was criticized for financial ",p:"e__________y (12字)",a:"extravagancy",e:" during an economic downturn.",h:"(n. 奢侈；浪費)",t:"董事會在經濟低迷時期因財務奢侈浪費而遭到批評。"},
+  {b:"Digital learning platforms are designed to ",p:"f________e (10字)",a:"facilitate",e:" communication between teachers and students.",h:"(v. 促進；使便利)",t:"數位學習平台旨在促進師生之間的溝通。"},
+  {b:"Opponents dismissed the speaker's ",p:"f________s (10字)",a:"fallacious",e:" arguments with solid statistical evidence.",h:"(adj. 謬誤的；靠不住的)",t:"反對者用確鑿的統計證據駁斥了演講者謬誤的論點。"},
+  {b:"The agency conducted a ",p:"f_________y (11字)",a:"feasibility",e:" study before launching the space project.",h:"(n. 可行性)",t:"該機構在啟動太空計畫前進行了一項可行性研究。"},
+  {b:"The lawyer was sanctioned for submitting ",p:"f________s (10字)",a:"fictitious",e:" court cases generated by an AI tool.",h:"(adj. 虛構的；假造的)",t:"這名律師因提交由 AI 工具生成的虛構判例而受到懲處。"},
+  {b:"The government announced ",p:"f____l (6字)",a:"fiscal",e:" reforms aimed at stabilizing the national debt.",h:"(adj. 財政的；國庫的)",t:"政府宣布了旨在穩定國債的財政改革。"},
+  {b:"Auditors discovered deeper structural ",p:"f___s (5字)",a:"flaws",e:" embedded in the banking system.",h:"(n. 缺陷；瑕疵；漏洞 — 注意複數)",t:"審計人員發現銀行體系中潛藏著更深層的結構性缺陷。"},
+  {b:"Parents must not ",p:"f________y (10字)",a:"flippantly",e:" dismiss early warning signs of teenage anxiety.",h:"(adv. 輕率地；油腔滑調地)",t:"父母不應輕率地忽視青少年焦慮的早期警訊。"},
+  {b:"The university created an innovation hub to ",p:"f____r (6字)",a:"foster",e:" collaboration among young entrepreneurs.",h:"(v. 培養；促進；助長)",t:"該大學設立了一個創新中心，以促進年輕創業家之間的合作。"},
+  {b:"We should avoid a ",p:"f_________d (11字)",a:"fragmented",e:" analysis that ignores the historical context of the issue.",h:"(adj. 零碎的；片段的；分裂的)",t:"我們應避免忽略議題歷史背景的零碎分析。"},
+  {b:"Firefighters made ",p:"f_____c (7字)",a:"frantic",e:" efforts to contain the wildfire before it reached the town.",h:"(adj. 狂亂的；手忙腳亂的)",t:"消防員竭盡全力地在野火蔓延到城鎮前將其控制住。"},
+  {b:"Strict selection processes are often used for ",p:"g__________g (12字)",a:"gatekeeping",e:" access to elite professions.",h:"(n. 把關；門檻限制)",t:"嚴格的篩選程序常被用來把關進入菁英職業的門檻。"},
+  {b:"Despite the economic crisis, there are still ",p:"g_______s (9字)",a:"glimmers",e:" of hope in the green energy sector.",h:"(n. 微光；一絲希望 — 注意複數)",t:"儘管面臨經濟危機，綠能產業中仍有一絲希望的曙光。"},
+  {b:"The team won an international award for its ",p:"g____________g (14字)",a:"groundbreaking",e:" research in comparative linguistics.",h:"(adj. 開創性的；突破性的)",t:"該團隊因其在比較語言學領域的開創性研究而獲得國際獎項。"},
+  {b:"We must strive for a ",p:"h_________s (11字)",a:"harmonious",e:" coexistence between urban development and nature.",h:"(adj. 和諧的；協調的)",t:"我們必須努力追求都市發展與自然之間的和諧共存。"},
+  {b:"Translators were praised for their ",p:"h________n (9字)",a:"herculean",e:" effort in finishing the massive project on time.",h:"(adj. 極為艱鉅的；費盡九牛二虎之力的)",t:"譯者們因費盡九牛二虎之力準時完成這項龐大計畫而備受讚譽。"},
+  {b:"The speaker chose to adopt a neutral rather than ",p:"h_____e (7字)",a:"hostile",e:" tone during the Q&A session.",h:"(adj. 敵對的；不友善的)",t:"演講者在問答環節中選擇採取中立而非敵對的語氣。"},
+  {b:"Excessive ",p:"h____s (6字)",a:"hubris",e:" often blinds leaders to the risks of their own decisions.",h:"(n. 傲慢；狂妄自大)",t:"過度的狂妄自大往往使領導者對自己決策的風險視而不見。"},
+  {b:"The researchers aimed to move the idea from a mere ",p:"h________s (10字)",a:"hypothesis",e:" to an established fact.",h:"(n. 假說；假設)",t:"研究人員旨在將這個想法從單純的假說推進為既定事實。"},
+  {b:"This newly discovered manuscript ",p:"i_________s (11字)",a:"illuminates",e:" the early linguistic history of the region.",h:"(v. 闡明；照亮 — 注意第三人稱單數)",t:"這份新發現的手稿闡明了該地區早期的語言歷史。"},
+  {b:"The judge remained completely ",p:"i_______e (9字)",a:"impassive",e:" despite the emotional appeals from the defense.",h:"(adj. 無動於衷的；冷漠的)",t:"儘管辯方提出情感訴求，法官仍完全無動於衷。"},
+  {b:"Consumers should avoid making ",p:"i_______e (9字)",a:"impulsive",e:" purchases based on exaggerated online ads.",h:"(adj. 衝動的；憑一時興起的)",t:"消費者應避免根據誇大的網路廣告做出衝動購物。"},
+  {b:"Volunteers from the museum are ",p:"i________e (10字)",a:"ineligible",e:" to enter the photography contest.",h:"(adj. 無資格的；不具備條件的)",t:"博物館的志工沒有資格參加這項攝影比賽。"},
+  {b:"Climate change is no longer a distant threat; its impacts are ",p:"i________e (10字)",a:"inevitable",e:".",h:"(adj. 不可避免的；必然的)",t:"氣候變遷不再是遙遠的威脅；它的影響是不可避免的。"},
+  {b:"Maritime trade and agriculture were ",p:"i______l (8字)",a:"integral",e:" to the prosperity of the ancient island.",h:"(adj. 不可或缺的；完整的)",t:"海上貿易與農業對這座古島的繁榮是不可或缺的。"},
+  {b:"The recent political scandal ",p:"i_________d (11字)",a:"intensified",e:" media scrutiny of campaign donations.",h:"(v. 加劇；強化 — 注意過去式)",t:"近期的政治醜聞加劇了媒體對競選捐款的詳細審查。"},
+  {b:"Security forces managed to ",p:"i_______t (9字)",a:"intercept",e:" the confidential message before it was leaked.",h:"(v. 攔截；截獲)",t:"安全部隊設法在機密訊息外洩前將其攔截。"}
+);
+bank.push(
+  {b:"The flight was delayed due to a minor technical ",p:"m_________n (11字)",a:"malfunction",e:" in the navigation system.",h:"(n. 故障；失靈)",t:"由於導航系統出現輕微的技術故障，航班延誤了。"},
+  {b:"Strong communication skills are ",p:"m_______y (9字)",a:"mandatory",e:" for all applicants in this program.",h:"(adj. 強制的；義務的)",t:"強大的溝通能力是本學程所有申請者的必備條件。"},
+  {b:"Critics accused the media outlet of trying to ",p:"m________e (10字)",a:"manipulate",e:" public opinion.",h:"(v. 操縱；篡改；控制)",t:"批評者指責該媒體試圖操縱公眾輿論。"},
+  {b:"The documentary adopts a ",p:"m______d (8字)",a:"measured",e:" approach to the controversial political issue.",h:"(adj. 審慎的；克制的；有分寸的)",t:"這部紀錄片對這個具爭議性的政治議題採取了審慎克制的態度。"},
+  {b:"Human interaction is increasingly ",p:"m______d (8字)",a:"mediated",e:" by digital platforms and algorithms.",h:"(v. 調解；居中傳遞 — 注意被動語態)",t:"人與人之間的互動越來越常透過數位平台與演算法來媒介。"},
+  {b:"Customers complained about high prices, long lines, and ",p:"m______e (8字)",a:"mediocre",e:" food.",h:"(adj. 平庸的；普通的)",t:"顧客抱怨價格高昂、排隊冗長，且食物表現平庸。"},
+  {b:"Regular exercise helps boost your ",p:"m________m (10字)",a:"metabolism",e:" and overall energy levels.",h:"(n. 新陳代謝)",t:"規律運動有助於促進新陳代謝與整體精力水準。"},
+  {b:"We must take immediate global action to ",p:"m______e (8字)",a:"mitigate",e:" the impacts of climate change.",h:"(v. 減輕；緩和)",t:"我們必須立即採取全球行動以減輕氣候變遷的衝擊。"},
+  {b:"Social media platforms collect user data to ",p:"m______e (8字)",a:"monetize",e:" online attention.",h:"(v. 將……貨幣化／變現)",t:"社群媒體平台收集用戶數據，將網路注意力變現。"},
+  {b:"Facing ",p:"m______g (8字)",a:"mounting",e:" criticism from regulators, the company agreed to revise its privacy policy.",h:"(adj. 日益增長的；不斷加劇的)",t:"面對監管機構日益加劇的批評，該公司同意修改其隱私政策。"},
+  {b:"Sailors in ancient times learned to ",p:"n______e (8字)",a:"navigate",e:" vast ocean distances using only the stars.",h:"(v. 航行；導航；應對)",t:"古代水手學會了僅憑星象在廣闊的海洋上航行。"},
+  {b:"The construction firm was held liable for ",p:"n_______t (9字)",a:"negligent",e:" safety oversight at the site.",h:"(adj. 疏忽的；粗心大意的)",t:"這家建築公司因工地安全監督疏忽而被追究法律責任。"},
+  {b:"Academic researchers strive to ",p:"n________e (10字)",a:"neutralize",e:" ideological bias in their analysis.",h:"(v. 抵消；使無效；使中立)",t:"學術研究人員努力在分析中消除意識形態的偏見。"},
+  {b:"Advanced readers can appreciate the subtle ",p:"n_____s (7字)",a:"nuances",e:" of the author's argument.",h:"(n. 細微差別；微妙之處 — 注意複數)",t:"進階讀者能夠領會作者論點中的微妙之處。"},
+  {b:"Despite several ",p:"o________s (10字)",a:"objections",e:" from local residents, the highway project was approved.",h:"(n. 反對；異議 — 注意複數)",t:"儘管遭到當地居民的反對，該高速公路計畫仍獲得批准。"},
+  {b:"The massive wildfire threatened to ",p:"o________e (10字)",a:"obliterate",e:" historic landmarks in the valley.",h:"(v. 徹底摧毀；抹去)",t:"這場大火威脅要徹底摧毀山谷中的歷史地標。"},
+  {b:"The allure of bold promises often ",p:"o______s (8字)",a:"obscures",e:" the practical risks involved.",h:"(v. 掩蓋；使模糊 — 注意第三人稱單數)",t:"大膽承諾的吸引力往往掩蓋了其中涉及的實際風險。"},
+  {b:"Grassroots movements worked tirelessly to overcome structural ",p:"o_______s (9字)",a:"obstacles",e:" to equal access.",h:"(n. 障礙；阻礙 — 注意複數)",t:"草根運動不懈努力，以克服獲得平等機會的結構性障礙。"},
+  {b:"The scientist decided to depart from ",p:"o______x (8字)",a:"orthodox",e:" methods to test a bold new hypothesis.",h:"(adj. 正統的；傳統的)",t:"這位科學家決定背離傳統方法，以測試一個大膽的新假設。"},
+  {b:"Technological innovation has continued to ",p:"o_____e (7字)",a:"outpace",e:" government regulation.",h:"(v. 超過；比……更快)",t:"科技創新的速度持續超越政府的監管腳步。"},
+  {b:"The committee appointed a senior director to ",p:"o_____e (7字)",a:"oversee",e:" the entire research project.",h:"(v. 監督；管理)",t:"委員會任命了一位資深主任來監督整個研究計畫。"},
+  {b:"The sudden noise and bright lights became ",p:"o__________g (12字)",a:"overwhelming",e:" for the young child.",h:"(adj. 壓倒性的；難以承受的)",t:"突然的噪音和強光讓這個年幼的孩子難以承受。"},
+  {b:"A ",p:"p______r (8字)",a:"peculiar",e:" phenomenon was observed in the coastal ecosystem after the storm.",h:"(adj. 奇特的；特有的)",t:"暴風雨過後，沿海生態系統中觀察到了一種奇特的現象。"},
+  {b:"Cancel culture has gradually ",p:"p________d (10字)",a:"penetrated",e:" university campuses and academic debates.",h:"(v. 滲透；穿透；打入 — 注意完成式)",t:"取消文化已逐漸滲透到大學校園與學術辯論之中。"},
+  {b:"New educational policies aim to promote inclusion without ",p:"p__________g (12字)",a:"perpetuating",e:" old stereotypes.",h:"(v. 使延續；使永存 — 注意動名詞)",t:"新的教育政策旨在促進包容，同時不延續舊有的刻板印象。"},
+  {b:"Structural inequalities often ",p:"p_____t (7字)",a:"persist",e:" across multiple generations.",h:"(v. 堅持；持續存在)",t:"結構性不平等往往在好幾個世代之間持續存在。"},
+  {b:"Her negotiation skills were ",p:"p_____l (7字)",a:"pivotal",e:" in brokering a consensus among the warring factions.",h:"(adj. 關鍵的；樞紐的)",t:"她的談判技巧在促成交戰派系達成共識方面發揮了關鍵作用。"},
+  {b:"AI models predict ",p:"p_______e (9字)",a:"plausible",e:" sequences of words rather than verifying factual truth.",h:"(adj. 似乎合理的；貌似可信的)",t:"AI 模型預測的是看似合理的詞彙序列，而非驗證事實真相。"},
+  {b:"The court's ruling sets an important ",p:"p_______t (9字)",a:"precedent",e:" for future digital privacy cases.",h:"(n. 先例；判例)",t:"法院的這項裁決為未來的數位隱私案件樹立了重要先例。"},
+  {b:"The new robot behaves in a way that its ",p:"p__________s (12字)",a:"predecessors",e:" never could.",h:"(n. 前任；前身 — 注意複數)",t:"這款新機器人的行為方式是其前代產品完全無法做到的。"},
+  {b:"Climate change and income inequality are ",p:"p______g (8字)",a:"pressing",e:" global challenges.",h:"(adj. 緊迫的；迫切的)",t:"氣候變遷與收入不平等是緊迫的全球性挑戰。"},
+  {b:"Corporations are often criticized for ",p:"p_________g (11字)",a:"privileging",e:" short-term profits over environmental safety.",h:"(v. 給予特權；優先考慮 — 注意動名詞)",t:"企業常因將短期利潤置於環境安全之上而受到批評。"},
+  {b:"Errors often arise from the ",p:"p___________c (13字)",a:"probabilistic",e:" nature of large language models.",h:"(adj. 機率的；或然的)",t:"錯誤往往源於大型語言模型的機率本質。"},
+  {b:"Early childhood experiences had a ",p:"p______d (8字)",a:"profound",e:" impact on the writer's later works.",h:"(adj. 深刻的；深遠的)",t:"童年早期的經歷對這位作家後來的作品產生了深遠的影響。"},
+  {b:"Fueled by ",p:"p_______d (9字)",a:"prolonged",e:" drought conditions, the forest fire spread rapidly.",h:"(adj. 長期的；持續很久的)",t:"在長期乾旱條件的助長下，這場森林大火迅速蔓延。"},
+  {b:"The data breach ",p:"p______d (8字)",a:"prompted",e:" immediate calls for stricter regulatory scrutiny.",h:"(v. 促使；激起 — 注意過去式)",t:"這起資料外洩事件促使外界立即呼籲進行更嚴格的監管審查。"},
+  {b:"While ",p:"p________s (10字)",a:"proponents",e:" argue that AI creates new jobs, critics warn of mass displacement.",h:"(n. 支持者；提倡者 — 注意複數)",t:"雖然支持者認為 AI 會創造新工作，但批評者警告會出現大規模失業。"},
+  {b:"Good governance requires not merely justice, but also ",p:"p______e (8字)",a:"prudence",e:" in decision-making.",h:"(n. 審慎；精明)",t:"良好的治理不僅需要正義，還需要在決策時保持審慎。"},
+  {b:"The recent theory faced significant ",p:"r______l (8字)",a:"rebuttal",e:" from the academic community.",h:"(n. 反駁；反證)",t:"這項近期提出的理論遭到了學術界的強烈反駁。"},
+  {b:"The two countries agreed to ",p:"r_________e (11字)",a:"reciprocate",e:" diplomatic goodwill by reopening embassies.",h:"(v. 回報；互惠)",t:"兩國同意透過重開大使館來互惠外交善意。"},
+  {b:"The peace treaty was a symbolic step toward ",p:"r____________n (14字)",a:"reconciliation",e:" between the two nations.",h:"(n. 和解；調和)",t:"這項和平條約是兩國邁向和解的象徵性一步。"},
+  {b:"Editors advised the student to eliminate ",p:"r_______t (9字)",a:"redundant",e:" wording in the essay.",h:"(adj. 多餘的；冗贅的)",t:"編輯建議這名學生刪除文章中多餘的措辭。"},
+  {b:"Scientists must ",p:"r_____n (7字)",a:"refrain",e:" from making unsubstantiated claims without data.",h:"(v. 克制；戒除)",t:"科學家在沒有數據的情況下必須克制，不要發表未經證實的言論。"},
+  {b:"New evidence was used to ",p:"r_______e (9字)",a:"reinforce",e:" the main argument of the paper.",h:"(v. 加強；強化；增援)",t:"新證據被用來強化這篇論文的主要論點。"},
+  {b:"Many traditional companies are ",p:"r_______t (9字)",a:"reluctant",e:" to abandon their old business models.",h:"(adj. 勉強的；不情願的)",t:"許多傳統企業不情願放棄他們舊有的商業模式。"},
+  {b:"The region is ",p:"r______d (8字)",a:"renowned",e:" for its rich cultural heritage and cuisine.",h:"(adj. 著名的；享有盛譽的)",t:"該地區以其豐富的文化遺產和美食而享有盛譽。"},
+  {b:"The journal forced the author to ",p:"r_____t (7字)",a:"retract",e:" the paper after data fabrication was discovered.",h:"(v. 撤回；收回言論/論文)",t:"在發現數據造假後，該期刊迫使作者撤回了這篇論文。"},
+  {b:"Critics dismissed the politician's speech as empty ",p:"r______c (8字)",a:"rhetoric",e:" lacking real solutions.",h:"(n. 修辭；華而不實的言辭)",t:"批評者認為這位政治人物的演講只是缺乏實際解決方案的空洞修辭。"},
+  {b:"The study was rejected due to its lack of theoretical ",p:"r___r (5字)",a:"rigor",e:".",h:"(n. 嚴謹；嚴密性；嚴苛)",t:"這項研究因缺乏理論嚴謹性而遭到拒絕。"},
+  {b:"Major languages usually have millions of speakers and ",p:"r____t (6字)",a:"robust",e:" documentation.",h:"(adj. 強健的；健全的；完善的)",t:"主要語言通常擁有數百萬名使用者以及完善的文獻記錄。"}
+);
+// 擴充完成（目前共 180 題）
+
+drawQuiz();
+</script>
+</body>
+</html>
+
