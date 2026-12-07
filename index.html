@@ -94,7 +94,7 @@ var bank = [
   {b:"Autonomous weapons systems could ",p:"u_______e (9字)",a:"undermine",e:" global security without human oversight.",h:"(v. 削弱；破壞)",t:"若沒有人類監督，自主武器系統可能會削弱全球安全。"},
   {b:"The whistleblower's early warnings were finally ",p:"v________d (10字)",a:"vindicated",e:" when the audit uncovered fraud.",h:"(v. 洗刷冤屈/證明正確 — 過去分詞)",t:"當審計揭發舞弊時，吹哨者早期的警告終於被證明是正確的。"}
 ];
-var cur = [], mode = "type";
+var cur = [], mode = "type", quizCount = 10;
 
 function shuffle(arr) {
   var c = arr.slice();
@@ -112,7 +112,6 @@ function getOptions(ans) {
   return shuffle(picks);
 }
 
-// 查詢任意單字的中文釋義
 function getWordMeaning(word) {
   var found = bank.find(function(x) { return x.a.toLowerCase() === word.toLowerCase(); });
   return found ? found.h : "";
@@ -120,10 +119,9 @@ function getWordMeaning(word) {
 
 function renderQuiz() {
   document.getElementById("banner").style.display = "none";
-  // 自動更新上方標題的題庫總數顯示
   var subTitle = document.querySelector("header div");
   if (subTitle) {
-    subTitle.textContent = "目前題庫共 " + bank.length + " 題 · 每次隨機抽取 10 題 · 支援雙模式切換";
+    subTitle.textContent = "目前題庫共 " + bank.length + " 題 · 每次隨機抽取 " + quizCount + " 題 · 支援雙模式切換";
   }
 
   var hide = document.getElementById("hideToggle").checked;
@@ -139,7 +137,7 @@ function renderQuiz() {
       card.innerHTML = "<div><b>" + (i + 1) + ".</b> " + q.b + "<input class='blank' id='in" + i + "' placeholder='" + q.p + "' autocomplete='off'>" + q.e + hintHtml + "</div><div class='fb' id='fb" + i + "'></div>";
     } else {
       var opts = getOptions(q.a);
-      q.currentOpts = opts; // 記錄本題生成的四個選項，方便批改時列出翻譯
+      q.currentOpts = opts;
       var optHtml = "<div class='opts'>";
       for (var k = 0; k < opts.length; k++) {
         optHtml += "<label class='opt-label'><input type='radio' name='q" + i + "' value='" + opts[k] + "'> " + opts[k] + "</label>";
@@ -152,12 +150,14 @@ function renderQuiz() {
 }
 
 function drawQuiz() {
-  cur = shuffle(bank).slice(0, 10);
+  var selCount = document.getElementById("countSelect");
+  if (selCount) quizCount = parseInt(selCount.value, 10) || 10;
+  cur = shuffle(bank).slice(0, quizCount);
   renderQuiz();
 }
 
 function checkQuiz() {
-  var sc = 0;
+  var correctNum = 0;
   for (var i = 0; i < cur.length; i++) {
     var q = cur[i], v = "";
     if (mode === "type") {
@@ -169,7 +169,6 @@ function checkQuiz() {
     var c = document.getElementById("c" + i), f = document.getElementById("fb" + i);
     c.className = "q-card " + (v === q.a ? "ok" : "no");
 
-    // 組合四選一模式下的所有選項中文翻譯清單
     var optExplain = "";
     if (mode === "choice" && q.currentOpts) {
       optExplain = "<div style='margin-top:8px; padding:8px 10px; background:rgba(255,255,255,0.7); border-radius:6px; font-size:0.88rem; color:#334155;'><b>選項字義解析：</b><br>";
@@ -182,18 +181,20 @@ function checkQuiz() {
     }
 
     if (v === q.a) {
-      sc += 10;
+      correctNum++;
       f.innerHTML = "<b style='color:#15803d'>✔ 正確！(" + q.a + ")</b><br>" + q.t + optExplain;
     } else {
       f.innerHTML = "<b style='color:#b91c1c'>✘ 錯誤</b> 正確答案：<b>" + q.a + "</b> " + q.h + "<br>" + q.t + optExplain;
     }
     f.style.display = "block";
   }
+  var totalScore = Math.round((correctNum / cur.length) * 100);
   var b = document.getElementById("banner");
   b.style.display = "block";
-  b.innerHTML = "測驗結果：" + sc + " / 100 分（答對 " + (sc / 10) + " 題）";
+  b.innerHTML = "測驗結果：" + totalScore + " / 100 分（答對 " + correctNum + " 題，共 " + cur.length + " 題）";
 }
 
+document.getElementById("countSelect").onchange = drawQuiz;
 document.getElementById("btnType").onclick = function() {
   mode = "type";
   this.classList.add("active");
