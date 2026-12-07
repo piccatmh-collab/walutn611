@@ -145,8 +145,9 @@
     <h1>法研所英文核心字彙測驗</h1>
     <div style="color:#64748b; font-size:0.9rem;">每次隨機抽取 10 題 · 支援雙模式切換</div>
     <div class="mode-bar">
-      <button type="button" class="mode-btn active" id="btnType">填空</button>
-      <button type="button" class="mode-btn" id="btnChoice">選擇</button>
+      <button type="button" class="mode-btn active" id="btnType">英文填空</button>
+      <button type="button" class="mode-btn" id="btnChoice">英文選擇</button>
+      <button type="button" class="mode-btn" id="btnRead">中文字義</button>
     </div>
     <div class="controls">
       <label style="cursor:pointer; font-size:0.9rem;"><input type="checkbox" id="hideToggle"> 隱藏中文與詞性提示</label>
@@ -224,7 +225,7 @@ function shuffle(arr) {
   return c;
 }
 
-function getOptions(ans) {
+function getWordOptions(ans) {
   var active = getActiveBank();
   var others = active.filter(function(x) { return x.a !== ans; });
   var picks = shuffle(others).slice(0, 3).map(function(x) { return x.a; });
@@ -232,9 +233,22 @@ function getOptions(ans) {
   return shuffle(picks);
 }
 
+function getMeaningOptions(ansMeaning) {
+  var active = getActiveBank();
+  var others = active.filter(function(x) { return x.h !== ansMeaning; });
+  var picks = shuffle(others).slice(0, 3).map(function(x) { return x.h; });
+  picks.push(ansMeaning);
+  return shuffle(picks);
+}
+
 function getWordMeaning(word) {
   var found = bank.find(function(x) { return x.a.toLowerCase() === word.toLowerCase(); });
   return found ? found.h : "";
+}
+
+function getWordByMeaning(meaning) {
+  var found = bank.find(function(x) { return x.h === meaning; });
+  return found ? found.a : "";
 }
 
 function renderQuiz() {
@@ -255,10 +269,11 @@ function renderQuiz() {
     card.className = "q-card";
     card.id = "c" + i;
     var hintHtml = "<span class='hint" + (hide ? " hide" : "") + "'>" + q.h + "</span>";
+
     if (mode === "type") {
       card.innerHTML = "<div><b>" + (i + 1) + ".</b> " + q.b + "<input class='blank' id='in" + i + "' placeholder='" + q.p + "' autocomplete='off'>" + q.e + hintHtml + "</div><div class='fb' id='fb" + i + "'></div>";
-    } else {
-      var opts = getOptions(q.a);
+    } else if (mode === "choice") {
+      var opts = getWordOptions(q.a);
       q.currentOpts = opts;
       var optHtml = "<div class='opts'>";
       for (var k = 0; k < opts.length; k++) {
@@ -266,6 +281,17 @@ function renderQuiz() {
       }
       optHtml += "</div>";
       card.innerHTML = "<div><b>" + (i + 1) + ".</b> " + q.b + "<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>" + q.e + hintHtml + "</div>" + optHtml + "<div class='fb' id='fb" + i + "'></div>";
+    } else {
+      // 閱讀速刷模式：加粗目標單字，下方列 4 個中文釋義
+      var mOpts = getMeaningOptions(q.h);
+      q.currentOpts = mOpts;
+      var mHtml = "<div class='opts' style='grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));'>";
+      for (var m = 0; m < mOpts.length; m++) {
+        mHtml += "<label class='opt-label' style='font-weight:500;'><input type='radio' name='q" + i + "' value='" + mOpts[m] + "'> " + mOpts[m] + "</label>";
+      }
+      mHtml += "</div>";
+      var boldWord = "<b style='background:#efeaf6; color:#5b4b8a; padding:1px 6px; border-radius:4px; border-bottom:2px solid #9b89b3;'>" + q.a + "</b>";
+      card.innerHTML = "<div><b>" + (i + 1) + ".</b> " + q.b + boldWord + q.e + "</div>" + mHtml + "<div class='fb' id='fb" + i + "'></div>";
     }
     box.appendChild(card);
   }
@@ -284,30 +310,43 @@ function drawQuiz() {
 function checkQuiz() {
   var correctNum = 0;
   for (var i = 0; i < cur.length; i++) {
-    var q = cur[i], v = "";
+    var q = cur[i], v = "", isCorrect = false;
     if (mode === "type") {
       v = document.getElementById("in" + i).value.trim().toLowerCase();
-    } else {
+      isCorrect = (v === q.a.toLowerCase());
+    } else if (mode === "choice") {
       var sel = document.querySelector("input[name='q" + i + "']:checked");
       if (sel) v = sel.value.toLowerCase();
+      isCorrect = (v === q.a.toLowerCase());
+    } else {
+      var selM = document.querySelector("input[name='q" + i + "']:checked");
+      if (selM) v = selM.value;
+      isCorrect = (v === q.h);
     }
+
     var c = document.getElementById("c" + i), f = document.getElementById("fb" + i);
-    c.className = "q-card " + (v === q.a ? "ok" : "no");
+    c.className = "q-card " + (isCorrect ? "ok" : "no");
 
     var optExplain = "";
-    if (mode === "choice" && q.currentOpts) {
-      optExplain = "<div style='margin-top:8px; padding:8px 10px; background:rgba(255,255,255,0.7); border-radius:6px; font-size:0.88rem; color:#334155;'><b>選項字義解析：</b><br>";
+    if ((mode === "choice" || mode === "read") && q.currentOpts) {
+      optExplain = "<div style='margin-top:8px; padding:8px 10px; background:rgba(255,255,255,0.75); border-radius:6px; font-size:0.88rem; color:#334155;'><b>選項字義對照：</b><br>";
       for (var k = 0; k < q.currentOpts.length; k++) {
-        var optWord = q.currentOpts[k];
-        var isAns = (optWord === q.a);
-        optExplain += (isAns ? "✔ <b>" + optWord + "</b>" : "• " + optWord) + " " + getWordMeaning(optWord) + "<br>";
+        var item = q.currentOpts[k];
+        if (mode === "choice") {
+          var isAns = (item === q.a);
+          optExplain += (isAns ? "✔ <b>" + item + "</b>" : "• " + item) + " " + getWordMeaning(item) + "<br>";
+        } else {
+          var isAnsM = (item === q.h);
+          var matchWord = isAnsM ? q.a : getWordByMeaning(item);
+          optExplain += (isAnsM ? "✔ <b>" + matchWord + "</b>" : "• " + matchWord) + " " + item + "<br>";
+        }
       }
       optExplain += "</div>";
     }
 
-    if (v === q.a) {
+    if (isCorrect) {
       correctNum++;
-      f.innerHTML = "<b style='color:#15803d'>✔ 正確！(" + q.a + ")</b><br>" + q.t + optExplain;
+      f.innerHTML = "<b style='color:#15803d'>✔ 正確！(" + q.a + " " + q.h + ")</b><br>" + q.t + optExplain;
     } else {
       f.innerHTML = "<b style='color:#b91c1c'>✘ 錯誤</b> 正確答案：<b>" + q.a + "</b> " + q.h + "<br>" + q.t + optExplain;
     }
@@ -319,20 +358,20 @@ function checkQuiz() {
   b.innerHTML = "測驗結果：" + totalScore + " / 100 分（答對 " + correctNum + " 題，共 " + cur.length + " 題）";
 }
 
+function setMode(newMode, btnId) {
+  mode = newMode;
+  document.getElementById("btnType").classList.remove("active");
+  document.getElementById("btnChoice").classList.remove("active");
+  document.getElementById("btnRead").classList.remove("active");
+  document.getElementById(btnId).classList.add("active");
+  renderQuiz();
+}
+
 document.getElementById("bankSelect").onchange = drawQuiz;
 document.getElementById("countSelect").onchange = drawQuiz;
-document.getElementById("btnType").onclick = function() {
-  mode = "type";
-  this.classList.add("active");
-  document.getElementById("btnChoice").classList.remove("active");
-  renderQuiz();
-};
-document.getElementById("btnChoice").onclick = function() {
-  mode = "choice";
-  this.classList.add("active");
-  document.getElementById("btnType").classList.remove("active");
-  renderQuiz();
-};
+document.getElementById("btnType").onclick = function() { setMode("type", "btnType"); };
+document.getElementById("btnChoice").onclick = function() { setMode("choice", "btnChoice"); };
+document.getElementById("btnRead").onclick = function() { setMode("read", "btnRead"); };
 document.getElementById("hideToggle").onchange = function() {
   var hs = document.querySelectorAll(".hint");
   for (var i = 0; i < hs.length; i++) hs[i].classList.toggle("hide", this.checked);
@@ -341,7 +380,6 @@ document.getElementById("topShuffleBtn").onclick = drawQuiz;
 document.getElementById("bottomShuffleBtn").onclick = drawQuiz;
 document.getElementById("submitBtn").onclick = checkQuiz;
 document.getElementById("resetBtn").onclick = renderQuiz;
-
 bank.push(
   {b:"Many educators refuse to ",p:"a_____n (7字)",a:"abandon",e:" traditional language instruction despite new technology.",h:"(v. 放棄；拋棄)",t:"儘管有新科技，許多教育工作者仍拒絕放棄傳統的語言教學。"},
   {b:"The hikers decided to wait in the cabin until the storm ",p:"a____s (6字)",a:"abates",e:".",h:"(v. 減弱；平息 — 注意第三人稱單數)",t:"登山客決定待在小屋裡等待暴風雨平息。"},
