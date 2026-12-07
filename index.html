@@ -44,9 +44,9 @@
       <label style="cursor:pointer; font-size:0.9rem;"><input type="checkbox" id="hideToggle"> 隱藏中文與詞性提示</label>
       <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
         <select id="bankSelect" style="padding:6px 10px; border-radius:6px; border:1px solid #cbd5e1; font-size:0.9rem; font-weight:600; color:#0f766e; background:#f0fdfa; cursor:pointer;">
-          <option value="all" selected>全部題庫 (380題)</option>
+          <option value="all" selected>全部題庫 (480題)</option>
           <option value="ntu">臺大英文 (前230題)</option>
-          <option value="nccu">政大 (後150題)</option>
+          <option value="nccu">政大 (後250題)</option>
         </select>
         <select id="countSelect" style="padding:6px 10px; border-radius:6px; border:1px solid #cbd5e1; font-size:0.9rem; font-weight:600; color:#1e40af; background:#f8fafc; cursor:pointer;">
           <option value="10" selected>每次 10 題</option>
@@ -61,7 +61,7 @@
   <div id="list"></div>
   <div class="actions">
     <button type="button" class="btn-p" id="submitBtn">送出批改</button>
-    <button type="button" class="btn-s" id="bottomShuffleBtn">🔀 重新抽 10 題</button>
+    <button type="button" class="btn-s" id="bottomShuffleBtn">🪄 重新抽 10 題 ✨</button>
     <button type="button" class="btn-g" id="resetBtn">清空本回作答</button>
   </div>
 </div>
@@ -603,6 +603,111 @@ bank.push(
   {b:"After three days of deliberation, the jury finally delivered a unanimous ",p:"v_____t (7字)",a:"verdict",e:".",h:"(n. 陪審團裁決；判決結果)",t:"經過三天的評議，陪審團終於做出了全體一致的裁決。"}
 );
 // 擴充完成（目前共 380 題）
+bank.push(
+  {b:"The court ruled that leaving the property unattended for ten years constituted willful ",p:"a_________t (11字)",a:"abandonment",e:".",h:"(n. 遺棄；拋棄權利或財產)",t:"法院裁定將該不動產閒置十年不顧構成蓄意遺棄。"},
+  {b:"Many scholars in ",p:"a______a (8字)",a:"academia",e:" are debating how artificial intelligence will affect legal research.",h:"(n. 學術界；學術環境)",t:"學術界的許多學者正在爭論人工智慧將如何影響法學研究。"},
+  {b:"The manufacturer was fined for selling ",p:"a_________d (11字)",a:"adulterated",e:" cooking oil to restaurants.",h:"(adj. 摻雜的；不純粹的；失真的)",t:"該製造商因向餐廳出售摻雜劣質成分的食用油而遭罰款。"},
+  {b:"A formal ",p:"a____l (6字)",a:"appeal",e:" must be filed within thirty days of the trial court's judgment.",h:"(n. 上訴；申訴；呼籲)",t:"正式上訴必須在初審法院判決後三十天內提出。"},
+  {b:"The judge set ",p:"b__l (4字)",a:"bail",e:" at fifty thousand dollars for the non-violent offender.",h:"(n. 保釋；保釋金)",t:"法官為這名非暴力犯罪嫌疑人設定了五萬美元的保釋金。"},
+  {b:"He was charged with assault and ",p:"b_____y (7字)",a:"battery",e:" after striking another patron during the argument.",h:"(n. 毆擊罪；非法身體接觸)",t:"他在爭執中毆打另一名顧客後，被控犯有攻擊與毆擊罪。"},
+  {b:"Strong consumer spending contributed to the ",p:"b______y (8字)",a:"buoyancy",e:" of the post-pandemic economy.",h:"(n. 浮力；樂觀情緒；景氣蓬勃)",t:"強勁的消費支出促成了疫情後經濟的蓬勃景氣。"},
+  {b:"Under the peace treaty, the defeated nation agreed to ",p:"c__e (4字)",a:"cede",e:" the disputed border territory.",h:"(v. 割讓；轉讓領土或權利)",t:"根據和平條約，戰敗國同意割讓這塊有爭議的邊境領土。"},
+  {b:"The court issued a formal ",p:"c______n (8字)",a:"citation",e:" ordering the witness to appear next Monday.",h:"(n. 傳票；引證；判例出處)",t:"法院簽發了正式傳票，命令該證人於下週一出庭。"},
+  {b:"Unlike criminal prosecutions, ",p:"c___l (5字)",a:"civil",e:" lawsuits usually involve disputes over contracts or property.",h:"(adj. 民事的；公民的；世俗的)",t:"與刑事起訴不同，民事訴訟通常涉及合約或財產糾紛。"},
+  {b:"The insurance ",p:"c______t (8字)",a:"claimant",e:" submitted medical bills to support her request for coverage.",h:"(n. 請求權人；原告；申訴人)",t:"保險理賠請求權人提交了醫療帳單，以支持她的理賠申請。"},
+  {b:"The employment contract includes a non-compete ",p:"c____e (6字)",a:"clause",e:" valid for one year.",h:"(n. 條款；但書)",t:"這份僱傭合約包含一項有效期為一年的競業禁止條款。"},
+  {b:"A contract signed under physical ",p:"c______n (8字)",a:"coercion",e:" is not legally enforceable.",h:"(n. 脅迫；強迫；強制力)",t:"在人身脅迫下簽署的合約不具法律強制執行力。"},
+  {b:"Advances in neuroscience have deepened our understanding of human ",p:"c_______n (9字)",a:"cognition",e:".",h:"(n. 認知；認識力)",t:"神經科學的進步加深了我們對人類認知能力的理解。"},
+  {b:"The injured worker sought fair ",p:"c__________n (12字)",a:"compensation",e:" from the negligent employer.",h:"(n. 損害賠償；補償；報酬)",t:"受傷的勞工向疏忽的雇主尋求合理的損害賠償。"},
+  {b:"The engineers worked together to ",p:"c______e (8字)",a:"conceive",e:" a safer design for the bridge.",h:"(v. 構思；設想)",t:"工程師們共同合作，為這座橋樑構思出更安全的設計。"},
+  {b:"Medical procedures require the patient's informed ",p:"c_____t (7字)",a:"consent",e:" before treatment begins.",h:"(n. 同意；承諾；合意)",t:"醫療程序在開始治療前需要獲得病患的知情同意。"},
+  {b:"The Supreme Court reviewed the ",p:"c_______________y (17字)",a:"constitutionality",e:" of the new surveillance statute.",h:"(n. 合憲性)",t:"最高法院審查了這項新監控法規的合憲性。"},
+  {b:"The judge held the unruly defendant in ",p:"c______t (8字)",a:"contempt",e:" of court for repeatedly interrupting.",h:"(n. 輕視；蔑視；藐視法庭)",t:"由於被告屢次打斷庭審，法官判其藐視法庭。"},
+  {b:"Defense lawyers ",p:"c_____d (7字)",a:"contend",e:" that the search was conducted without a valid warrant.",h:"(v. 主張；聲稱；爭辯)",t:"辯護律師主張該次搜索是在沒有有效搜索票的情況下進行的。"},
+  {b:"The lawyer prepared the deed of ",p:"c________e (10字)",a:"conveyance",e:" to transfer ownership of the house.",h:"(n. 不動產讓與；產權轉讓書)",t:"律師準備了產權轉讓書，以轉移這棟房子的所有權。"},
+  {b:"DNA testing overturned the wrongful ",p:"c________n (10字)",a:"conviction",e:" after fifteen years.",h:"(n. 定罪；有罪判決；確信)",t:"十五年後，DNA 檢測推翻了這起錯誤的有罪判決。"},
+  {b:"The researcher took ",p:"c_____s (7字)",a:"copious",e:" notes during the six-hour interview.",h:"(adj. 大量的；豐富的)",t:"研究人員在長達六小時的訪談中做了大量的筆記。"},
+  {b:"Higher education levels often ",p:"c_______e (9字)",a:"correlate",e:" with greater civic participation.",h:"(v. 互相關聯)",t:"較高的教育程度往往與較高的公民參與度相關聯。"},
+  {b:"During bankruptcy proceedings, every secured ",p:"c______r (8字)",a:"creditor",e:" has priority over assets.",h:"(n. 債權人)",t:"在破產程序中，每位有擔保債權人都對資產擁有優先受償權。"},
+  {b:"Many graduates struggle under ",p:"c_______g (9字)",a:"crippling",e:" student loan debt.",h:"(adj. 造成嚴重損害的；癱瘓性的)",t:"許多畢業生在沉重到令人喘不過氣的學貸壓力下掙扎。"},
+  {b:"The ",p:"c________e (10字)",a:"cumulative",e:" effect of small daily habits shapes long-term success.",h:"(adj. 累積的；漸增的)",t:"日常微小習慣的累積效應塑造了長期的成功。"},
+  {b:"The court awarded punitive ",p:"d_____s (7字)",a:"damages",e:" to punish the corporation for gross misconduct.",h:"(n. 損害賠償金 — 複數)",t:"法院判處懲罰性損害賠償金，以懲罰該企業的重大不當行為。"},
+  {b:"If a ",p:"d____r (6字)",a:"debtor",e:" fails to repay the loan, the bank may seize the collateral.",h:"(n. 債務人)",t:"如果債務人未能償還貸款，銀行可以扣押擔保品。"},
+  {b:"The governor issued an emergency ",p:"d____e (6字)",a:"decree",e:" to mobilize disaster relief funds.",h:"(n. 法令；判決；裁定)",t:"州長頒布了一項緊急法令，以動用救災資金。"},
+  {b:"Please keep the original property ",p:"d__d (4字)",a:"deed",e:" in a secure bank vault.",h:"(n. 契據；不動產所有權狀)",t:"請將原始不動產所有權狀存放在安全的銀行保險庫中。"},
+  {b:"The court entered a ",p:"d_____t (7字)",a:"default",e:" judgment because the defendant never responded to the lawsuit.",h:"(n. 違約；債務不履行；缺席)",t:"由於被告從未對訴訟作出回應，法院做出了缺席判決。"},
+  {b:"In a criminal trial, the ",p:"d_______t (9字)",a:"defendant",e:" is presumed innocent until proven guilty.",h:"(n. 被告)",t:"在刑事審判中，被告在被證明有罪之前均被推定為無罪。"},
+  {b:"Community centers offer sports programs to prevent juvenile ",p:"d_________y (11字)",a:"delinquency",e:".",h:"(n. 少年犯罪；違法行為；拖欠債務)",t:"社區中心提供體育活動以預防少年犯罪。"},
+  {b:"Many people ",p:"d_____e (7字)",a:"despise",e:" politicians who make empty promises during campaigns.",h:"(v. 鄙視；厭惡)",t:"許多人鄙視在競選期間開空頭支票的政治人物。"},
+  {b:"Years of civil war left millions of families in abject ",p:"d_________n (11字)",a:"destitution",e:".",h:"(n. 赤貧；極度窮困)",t:"多年的內戰使數百萬家庭陷入赤貧之中。"},
+  {b:"Human rights lawyers challenged the prolonged pretrial ",p:"d_______n (9字)",a:"detention",e:" of suspects.",h:"(n. 羈押；拘留；留置)",t:"人權律師對嫌犯長期審前羈押的合法性提出質疑。"},
+  {b:"Framing complex social issues as a simple ",p:"d_______y (9字)",a:"dichotomy",e:" ignores important nuances.",h:"(n. 二分法；對立)",t:"將複雜的社會議題簡化為非黑即白的二分法，忽略了重要的細微差別。"},
+  {b:"Paralegals worked ",p:"d________y (10字)",a:"diligently",e:" to organize thousands of pages of trial exhibits.",h:"(adv. 勤奮地；孜孜不倦地)",t:"律師助理勤奮地整理了數千頁的審判證物。"},
+  {b:"Critics argued that strict voter ID laws would ",p:"d____________e (14字)",a:"disenfranchise",e:" low-income citizens.",h:"(v. 剝奪公民權／選舉權)",t:"批評者認為嚴格的選民身分證法會剝奪低收入公民的投票權。"},
+  {b:"The judge granted a summary ",p:"d_______l (9字)",a:"dismissal",e:" because the plaintiff lacked legal standing.",h:"(n. 駁回訴訟；解僱)",t:"由於原告缺乏當事人適格，法官裁定即決駁回訴訟。"},
+  {b:"Both companies agreed to settle the contract ",p:"d_____e (7字)",a:"dispute",e:" through private arbitration.",h:"(n. 爭議；糾紛；爭執)",t:"兩家公司同意透過私人仲裁解決這起合約糾紛。"},
+  {b:"Justice Ginsburg was famous for writing powerful ",p:"d________g (10字)",a:"dissenting",e:" opinions.",h:"(adj. 不同意的；持異議的)",t:"金斯伯格大法官以撰寫強而有力的不同意見書而聞名。"},
+  {b:"The separation of powers is a foundational ",p:"d______e (8字)",a:"doctrine",e:" of constitutional law.",h:"(n. 學說；原則；法理)",t:"權力分立是憲法學的一項基本原則。"},
+  {b:"Membership in the local club began to ",p:"d_____e (7字)",a:"dwindle",e:" as younger residents moved away.",h:"(v. 逐漸減少；縮小；衰微)",t:"隨著年輕居民搬離，當地俱樂部的會員人數開始逐漸減少。"},
+  {b:"The court ordered the ",p:"e_______n (9字)",a:"eviction",e:" of tenants who violated the lease terms.",h:"(n. 驅逐；強制遷離)",t:"法院下令強制遷離違反租約條款的房客。"},
+  {b:"Courts require ",p:"e______t (8字)",a:"explicit",e:" consent before personal medical records can be shared.",h:"(adj. 明確的；詳盡的；直率的)",t:"在分享個人醫療紀錄之前，法院要求必須獲得明確同意。"},
+  {b:"The police obtained a warrant for the ",p:"s_____e (7字)",a:"seizure",e:" of the suspect's computers.",h:"(n. 扣押；查封；沒收)",t:"警方取得了扣押嫌犯電腦的搜索票。"},
+  {b:"Copyright ",p:"i__________t (12字)",a:"infringement",e:" occurs when protected works are copied without permission.",h:"(n. 侵權)",t:"未經許可複製受保護的作品即構成著作權侵權。"},
+  {b:"Freedom of speech is widely recognized as an ",p:"i______t (8字)",a:"inherent",e:" human right.",h:"(adj. 固有的；內在的；天賦的)",t:"言論自由被廣泛認為是一項天賦的固有基本人權。"}
+);
+bank.push(
+  {b:"The judge issued an ",p:"i________n (10字)",a:"injunction",e:" prohibiting the factory from dumping waste into the river.",h:"(n. 禁制令；假處分)",t:"法官發布禁制令，禁止該工廠向河流傾倒廢物。"},
+  {b:"The prosecutor led a six-hour custodial ",p:"i___________n (13字)",a:"interrogation",e:" of the prime suspect.",h:"(n. 訊問；審訊；盤問)",t:"檢察官對主要嫌犯進行了長達六小時的羈押訊問。"},
+  {b:"Dying ",p:"i_______e (9字)",a:"intestate",e:" means passing away without leaving a legally valid will.",h:"(adj. 未立遺囑的)",t:"無遺囑死亡是指在未留下具有法律效力的遺囑的情況下去世。"},
+  {b:"Oil spills can cause ",p:"i__________e (12字)",a:"irreversible",e:" damage to fragile coastal ecosystems.",h:"(adj. 不可逆轉的；無法挽回的)",t:"漏油事件會對脆弱的沿海生態系統造成不可逆轉的損害。"},
+  {b:"The Double ",p:"J______y (8字)",a:"Jeopardy",e:" Clause protects defendants from being tried twice for the same crime.",h:"(n. 危險；受審風險 — 一事不再理)",t:"雙重危險禁止條款保護被告不會因同一罪行受到兩次審判。"},
+  {b:"Constitutional ",p:"j___________e (13字)",a:"jurisprudence",e:" examines how judges interpret fundamental rights.",h:"(n. 法理學；法學；判例體系)",t:"憲法法理學探討法官如何解釋基本權利。"},
+  {b:"Shoplifting expensive electronics can be prosecuted as grand ",p:"l_____y (7字)",a:"larceny",e:".",h:"(n. 竊盜罪)",t:"在商店竊取昂貴電子產品可能被以重竊盜罪起訴。"},
+  {b:"Consumers filed a class-action ",p:"l_____t (7字)",a:"lawsuit",e:" against the automaker over defective brakes.",h:"(n. 訴訟；案件)",t:"消費者就煞車缺陷對該汽車製造商提起了集體訴訟。"},
+  {b:"First-time offenders who cooperate with prosecutors often receive ",p:"l______y (8字)",a:"leniency",e:".",h:"(n. 寬恕；從輕發落；寬大處理)",t:"與檢察官合作的初犯往往會獲得從輕發落。"},
+  {b:"Manufacturers face strict ",p:"l_______y (9字)",a:"liability",e:" when defective products injure consumers.",h:"(n. 法律責任；債務；賠償責任)",t:"當缺陷產品造成消費者受傷時，製造商面臨嚴格的法律責任。"},
+  {b:"Publishing false statements that ruin a person's reputation may lead to a ",p:"l___l (5字)",a:"libel",e:" suit.",h:"(n. 文字誹謗)",t:"發表毀壞他人名譽的不實言論可能會導致文字誹謗訴訟。"},
+  {b:"Civil ",p:"l________n (10字)",a:"litigation",e:" can take years to resolve if both sides refuse to settle.",h:"(n. 訴訟；打官司)",t:"如果雙方都拒絕和解，民事訴訟可能需要數年時間才能解決。"},
+  {b:"Software engineering remains a ",p:"l_______e (9字)",a:"lucrative",e:" career path for top graduates.",h:"(adj. 利潤豐厚的；賺錢的)",t:"對於頂尖畢業生來說，軟體工程仍然是一條利潤豐厚的職涯道路。"},
+  {b:"To prove murder, the prosecution must establish criminal ",p:"m____e (6字)",a:"malice",e:" or intent.",h:"(n. 惡意；預謀犯意)",t:"為了證明謀殺罪成立，檢方必須確立犯罪惡意或犯意。"},
+  {b:"A ",p:"n____y (6字)",a:"notary",e:" public verified the signatures on the international adoption papers.",h:"(n. 公證人)",t:"公證人核實了國際收養文件上的簽名。"},
+  {b:"Every citizen has a legal ",p:"o________n (10字)",a:"obligation",e:" to pay taxes and serve on a jury if summoned.",h:"(n. 義務；債；契約責任)",t:"每位公民都有納稅以及在受傳喚時擔任陪審員的法律義務。"},
+  {b:"The accused was charged with a serious criminal ",p:"o_____e (7字)",a:"offense",e:".",h:"(n. 犯罪；違法行為；冒犯)",t:"被告被控犯有嚴重的刑事罪行。"},
+  {b:"New electric vehicles are projected to ",p:"o______e (8字)",a:"overtake",e:" gasoline cars in sales next decade.",h:"(v. 趕上；超越；突然降臨)",t:"預計未來十年新款電動車的銷量將超越燃油車。"},
+  {b:"The victim filed a formal ",p:"p______n (8字)",a:"petition",e:" asking the court for a restraining order.",h:"(n. 聲請；請願書；訴願)",t:"受害者向法院提出正式聲請，要求核發保護令。"},
+  {b:"The defense attorney negotiated a ",p:"p__a (4字)",a:"plea",e:" bargain to reduce the charges.",h:"(n. 答辯；認罪協商；懇求)",t:"辯護律師透過認罪協商以減輕指控罪名。"},
+  {b:"Lawyers must never let personal ",p:"p_______e (9字)",a:"prejudice",e:" interfere with their professional duty.",h:"(n. 偏見；損害實體權利)",t:"律師絕不能讓個人偏見干擾他們的專業職責。"},
+  {b:"Harvard and Oxford are among the most ",p:"p_________s (11字)",a:"prestigious",e:" universities in the world.",h:"(adj. 有聲望的；名門的)",t:"哈佛大學和牛津大學是世界上最有聲望的大學之一。"},
+  {b:"The witness has not arrived yet; ",p:"p________y (10字)",a:"presumably",e:", her flight was delayed by the storm.",h:"(adv. 按理說；據推測；大概)",t:"證人還沒到；據推測，她的航班因暴風雨延誤了。"},
+  {b:"The ",p:"p_________n (11字)",a:"prosecution",e:" presented overwhelming forensic evidence to the jury.",h:"(n. 起訴；公訴；檢方)",t:"檢方向陪審團呈交了壓倒性的鑑識證據。"},
+  {b:"Article 12 includes a special ",p:"p_______n (9字)",a:"provision",e:" protecting minority language rights.",h:"(n. 法律條文；規定；條款)",t:"第十二條包含一項保護少數民族語言權利的特別條款。"},
+  {b:"The scholar wrote a ",p:"p_________e (11字)",a:"provocative",e:" essay challenging traditional legal theories.",h:"(adj. 發人深省的；挑釁的)",t:"這位學者寫了一篇發人深省的文章，挑戰傳統法學理論。"},
+  {b:"Both nations worked hard to ",p:"r_______e (9字)",a:"reconcile",e:" their conflicting interpretations of the border treaty.",h:"(v. 使和解；使一致；調和)",t:"兩國努力調和彼此對邊界條約相互衝突的解釋。"},
+  {b:"Employees must submit original receipts to claim travel ",p:"r____________t (14字)",a:"reimbursement",e:".",h:"(n. 報銷；償還；退款)",t:"員工必須提交原始收據才能申請差旅費報銷。"},
+  {b:"In civil law, plaintiffs must exhaust all administrative ",p:"r______s (8字)",a:"remedies",e:" before suing.",h:"(n. 法律救濟；補救辦法 — 注意複數)",t:"在行政法中，原告在起訴前必須用盡所有行政救濟途徑。"},
+  {b:"The ",p:"r________t (10字)",a:"respondent",e:" filed a written brief opposing the appellant's claims.",h:"(n. 被上訴人；相對人；被告)",t:"被上訴人提交了一份書面答辯狀，反對上訴人的主張。"},
+  {b:"The board announced the ",p:"r________n (10字)",a:"revocation",e:" of the doctor's medical license.",h:"(n. 撤回；撤銷；廢止執照或要約)",t:"委員會宣布撤銷該名醫生的行醫執照。"},
+  {b:"The dispute caused a deep ideological ",p:"s____m (6字)",a:"schism",e:" within the political party.",h:"(n. 分裂；分歧；教派分裂)",t:"這場爭端在政黨內部造成了深刻的意識形態分裂。"},
+  {b:"Most commercial lawsuits end in an out-of-court ",p:"s________t (10字)",a:"settlement",e:" before reaching a verdict.",h:"(n. 和解；清償；結算)",t:"大多數商業訴訟在做出裁決之前都會以庭外和解告終。"},
+  {b:"Consumers returned the appliances due to ",p:"s____y (6字)",a:"shoddy",e:" workmanship.",h:"(adj. 粗製濫造的；劣質的)",t:"消費者因做工粗製濫造而退回了這些家電。"},
+  {b:"Years of low investment resulted in a ",p:"s______t (8字)",a:"stagnant",e:" economy with high unemployment.",h:"(adj. 停滯的；不流動的)",t:"多年的低投資導致經濟停滯且失業率高企。"},
+  {b:"The court dismissed the case because the environmental group lacked legal ",p:"s______g (8字)",a:"standing",e:".",h:"(n. 當事人適格；訴訟權能)",t:"法院駁回了此案，因為該環保團體缺乏當事人適格。"},
+  {b:"The settlement agreement includes a strict ",p:"s_________n (11字)",a:"stipulation",e:" against public disclosure.",h:"(n. 契約條款；約定；規定)",t:"和解協議中包含一項嚴格禁止公開披露的契約條款。"},
+  {b:"The tech giant acquired a smaller software firm as a wholly-owned ",p:"s________y (10字)",a:"subsidiary",e:".",h:"(n. 子公司；附屬機構)",t:"這家科技巨頭收購了一家小型軟體公司作為全資子公司。"},
+  {b:"The court clerk served a formal ",p:"s______s (7字)",a:"summons",e:" notifying the defendant of the trial date.",h:"(n. 傳票；出庭通知書)",t:"法院書記官送達了正式傳票，通知被告開庭日期。"},
+  {b:"Giving aid and comfort to the enemy during wartime constitutes ",p:"t_____n (7字)",a:"treason",e:".",h:"(n. 叛國罪；內亂外患罪)",t:"在戰時向敵人提供援助和便利構成叛國罪。"},
+  {b:"The landowner posted a sign warning hikers against ",p:"t______s (8字)",a:"trespass",e:".",h:"(n. 非法侵入土地或住宅)",t:"地主立了一塊牌子，警告登山客切勿非法侵入。"},
+  {b:"An international ",p:"t______l (8字)",a:"tribunal",e:" was established to prosecute war crimes.",h:"(n. 法庭；仲裁庭；特別裁判所)",t:"國際法庭的成立是為了起訴戰爭罪行。"},
+  {b:"The ",p:"t_____e (7字)",a:"trustee",e:" is legally obligated to manage the fund for the child's education.",h:"(n. 受託人；信託管理人)",t:"受託人在法律上有義務為孩子的教育管理這筆基金。"},
+  {b:"The Supreme Court declared the censorship law ",p:"u______________l (16字)",a:"unconstitutional",e:".",h:"(adj. 違憲的)",t:"最高法院宣告該審查法違憲。"},
+  {b:"Critics condemned the government's ",p:"u________l (10字)",a:"unilateral",e:" withdrawal from the climate accord.",h:"(adj. 單方面的；片面的)",t:"批評者譴責政府單方面退出氣候協定的行為。"},
+  {b:"A contract signed by a minor without parental consent may be declared ",p:"v__d (4字)",a:"void",e:".",h:"(adj. 自始無效的)",t:"未成年人在未經父母同意下簽署的合約可能會被宣告自始無效。"},
+  {b:"A ",p:"v_______s (9字)",a:"voracious",e:" reader, she finishes at least three legal journals every week.",h:"(adj. 貪婪的；求知若渴的)",t:"她是一位求知若渴的讀者，每週至少讀完三本法學期刊。"},
+  {b:"Participants must sign a liability ",p:"w____r (6字)",a:"waiver",e:" before joining the extreme sports event.",h:"(n. 拋棄權利；豁免書)",t:"參加者在參加極限運動賽事之前必須簽署免責聲明書。"},
+  {b:"Police must show probable cause to a judge to obtain a search ",p:"w_____t (7字)",a:"warrant",e:".",h:"(n. 令狀／搜索票、拘票)",t:"警方必須向法官出示合理根據才能取得搜索票。"},
+  {b:"The defense attorney filed a ",p:"w__t (4字)",a:"writ",e:" of habeas corpus to challenge the unlawful detention.",h:"(n. 令狀；司法命令)",t:"辯護律師聲請了人身保護令狀，以質疑這起非法拘留。"}
+);
+// 擴充完成（目前共 480 題：臺大 230 題 + 政大/法學 250 題）
 
 drawQuiz();
 </script>
