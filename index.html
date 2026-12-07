@@ -106,14 +106,14 @@
   }
   .blank:focus { background: #e6def5; }
   .opts {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    margin-top: 12px;
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+    margin-top: 12px !important;
   }
   @media (max-width: 520px) {
     .opts {
-      grid-template-columns: 1fr;
+      grid-template-columns: 1fr !important;
     }
   }
   .opt-label {
