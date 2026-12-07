@@ -40,9 +40,16 @@
       <button type="button" class="mode-btn active" id="btnType">⌨️ 拼字填空模式</button>
       <button type="button" class="mode-btn" id="btnChoice">🔘 四選一選擇題</button>
     </div>
-    <div class="controls">
+      <div class="controls">
       <label style="cursor:pointer; font-size:0.9rem;"><input type="checkbox" id="hideToggle"> 隱藏中文與詞性提示</label>
-      <button type="button" class="btn-s" id="topShuffleBtn" style="padding:7px 14px; border:none; border-radius:6px; cursor:pointer; font-weight:600;">🔀 重新抽 10 題</button>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <select id="countSelect" style="padding:6px 10px; border-radius:6px; border:1px solid #cbd5e1; font-size:0.9rem; font-weight:600; color:#1e40af; background:#f8fafc; cursor:pointer;">
+          <option value="10" selected>每次 10 題</option>
+          <option value="20">每次 20 題</option>
+          <option value="30">每次 30 題</option>
+        </select>
+        <button type="button" class="btn-s" id="topShuffleBtn" style="padding:7px 14px; border:none; border-radius:6px; cursor:pointer; font-weight:600;">🔀 重新抽題</button>
+      </div>
     </div>
   </header>
   <div id="banner" class="score-banner"></div>
