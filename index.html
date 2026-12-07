@@ -107,9 +107,14 @@
   .blank:focus { background: #e6def5; }
   .opts {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
     margin-top: 12px;
+  }
+  @media (max-width: 520px) {
+    .opts {
+      grid-template-columns: 1fr;
+    }
   }
   .opt-label {
     display: flex;
@@ -285,7 +290,7 @@ function renderQuiz() {
       // 閱讀速刷模式：加粗目標單字，下方列 4 個中文釋義
       var mOpts = getMeaningOptions(q.h);
       q.currentOpts = mOpts;
-      var mHtml = "<div class='opts' style='grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));'>";
+      var mHtml = "<div class='opts'>";
       for (var m = 0; m < mOpts.length; m++) {
         mHtml += "<label class='opt-label' style='font-weight:500;'><input type='radio' name='q" + i + "' value='" + mOpts[m] + "'> " + mOpts[m] + "</label>";
       }
